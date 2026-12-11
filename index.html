@@ -37,6 +37,7 @@ h1{font-family:var(--titre);font-stretch:80%;font-weight:800;font-size:clamp(22p
 .reglages{display:flex;flex-wrap:wrap;gap:8px}
 select,input[type=search]{font:inherit;color:var(--encre);background:var(--surface);border:1px solid var(--trait);border-radius:6px;padding:7px 9px;max-width:100%}
 input[type=search]{width:190px}
+.raz{font:inherit;font-weight:600;color:var(--surface);background:var(--accent);border:0;border-radius:6px;padding:7px 12px;cursor:pointer}
 select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .cadre{flex:1 1 auto;min-height:320px;overflow:auto;border-top:1px solid var(--trait);border-bottom:1px solid var(--trait);background:var(--surface)}
 table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
@@ -74,7 +75,7 @@ footer a{color:var(--accent)}
 <header>
   <div class="titre">
     <h1>Comparateur mondial des pays</h1>
-    <p class="etat" id="etat"></p>
+    <p class="etat"><span id="etat"></span><b id="filtres"></b></p>
   </div>
   <div class="reglages">
     <input type="search" id="recherche" placeholder="Chercher un pays" aria-label="Chercher un pays" autocomplete="off">
@@ -82,6 +83,7 @@ footer a{color:var(--accent)}
     <select id="alliance" aria-label="Alliance"></select>
     <select id="religion" aria-label="Religion dominante"></select>
     <select id="revenu" aria-label="Niveau de revenu"></select>
+    <button type="button" id="raz" class="raz" hidden>Effacer les filtres</button>
   </div>
 </header>
 
@@ -187,6 +189,15 @@ function dessine() {
       }).join('') + '</tr>';
   }).join('');
   $('vide').hidden = lignes.length > 0;
+  const actifs = [];
+  if (q) actifs.push('recherche « ' + etat.q.trim() + ' »');
+  if (etat.region >= 0) actifs.push(D.regions[etat.region]);
+  if (etat.alliance >= 0) actifs.push(etat.alliance === 3 ? 'pays disputés' : D.blocs[etat.alliance]);
+  if (etat.religion >= 0) actifs.push(D.religions[etat.religion]);
+  if (etat.revenu >= 0) actifs.push(D.revenus[etat.revenu]);
+  $('raz').hidden = actifs.length === 0;
+  $('vide').textContent = 'Aucun pays ne réunit ces filtres : ' + actifs.join(' + ') + '. Les filtres se cumulent ; cliquez sur « Effacer les filtres » pour repartir de la liste complète.';
+  $('filtres').textContent = actifs.length ? ' Filtres actifs : ' + actifs.join(' + ') + '.' : '';
 
   if (col) {
     const x = D.ind[etat.tri], n = col.filter(Boolean).length;
@@ -219,6 +230,7 @@ $('recherche').addEventListener('input', e => { etat.q = e.target.value; dessine
 $('region').addEventListener('change', e => { etat.region = +e.target.value; dessine(); });
 $('alliance').addEventListener('change', e => { etat.alliance = +e.target.value; dessine(); });
 $('religion').addEventListener('change', e => { etat.religion = +e.target.value; dessine(); });
+$('raz').addEventListener('click', () => { etat.q = ''; etat.region = etat.alliance = etat.religion = etat.revenu = -1; $('recherche').value = ''; ['region', 'alliance', 'religion', 'revenu'].forEach(i => { $(i).value = '-1'; }); dessine(); });
 $('revenu').addEventListener('change', e => { etat.revenu = +e.target.value; dessine(); });
 window.addEventListener('hashchange', () => { const t = etat.tri; lisAdresse(); if (t !== etat.tri) { etat.desc = true; dessine(); } });
 dessine();
