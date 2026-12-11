@@ -37,6 +37,8 @@ h1{font-family:var(--titre);font-stretch:80%;font-weight:800;font-size:clamp(22p
 .reglages{display:flex;flex-wrap:wrap;gap:8px}
 select,input[type=search]{font:inherit;color:var(--encre);background:var(--surface);border:1px solid var(--trait);border-radius:6px;padding:7px 9px;max-width:100%}
 input[type=search]{width:190px}
+.reglages .pris{border:2px solid var(--accent);background:var(--actif);font-weight:600;padding:6px 8px}
+#filtres{display:block;margin-top:2px}
 .raz{font:inherit;font-weight:600;color:var(--surface);background:var(--accent);border:0;border-radius:6px;padding:7px 12px;cursor:pointer}
 select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .cadre{flex:1 1 auto;min-height:320px;overflow:auto;border-top:1px solid var(--trait);border-bottom:1px solid var(--trait);background:var(--surface)}
@@ -196,6 +198,9 @@ function dessine() {
   if (etat.religion >= 0) actifs.push(D.religions[etat.religion]);
   if (etat.revenu >= 0) actifs.push(D.revenus[etat.revenu]);
   $('raz').hidden = actifs.length === 0;
+  $('raz').textContent = 'Effacer ' + (actifs.length > 1 ? 'les ' + actifs.length + ' filtres' : 'le filtre');
+  $('recherche').classList.toggle('pris', !!q);
+  ['region', 'alliance', 'religion', 'revenu'].forEach(i => $(i).classList.toggle('pris', etat[i] >= 0));
   $('vide').textContent = 'Aucun pays ne réunit ces filtres : ' + actifs.join(' + ') + '. Les filtres se cumulent ; cliquez sur « Effacer les filtres » pour repartir de la liste complète.';
   $('filtres').textContent = actifs.length ? ' Filtres actifs : ' + actifs.join(' + ') + '.' : '';
 
