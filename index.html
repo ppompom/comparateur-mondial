@@ -86,6 +86,7 @@ footer a{color:var(--accent)}
     <select id="religion" aria-label="Religion dominante"></select>
     <select id="revenu" aria-label="Niveau de revenu"></select>
     <button type="button" id="raz" class="raz" hidden>Effacer les filtres</button>
+    <button type="button" id="liberer" class="raz" hidden></button>
   </div>
 </header>
 
@@ -98,7 +99,7 @@ footer a{color:var(--accent)}
 </div>
 
 <footer>
-  <p>Cliquez sur un paramètre pour classer tous les pays, cliquez encore pour inverser l'ordre. Cliquez sur un pays pour le garder en tête du tableau. Le numéro devant chaque pays est son rang mondial pour le paramètre choisi (1 = valeur la plus élevée).</p>
+  <p>Cliquez sur un paramètre pour classer tous les pays, cliquez encore pour inverser l'ordre. Cliquez sur un pays pour le garder en tête du tableau ; les filtres s'appliquent aussi aux pays gardés en tête. Le numéro devant chaque pays est son rang mondial pour le paramètre choisi (1 = valeur la plus élevée).</p>
   <p>Chaque valeur est la dernière connue. Une valeur en italique coloré date de trois ans ou plus avant l'année la plus fréquente de sa colonne ; survolez une case pour voir son année. Un tiret signale une donnée absente. Taïwan n'est pas suivi par la Banque mondiale.</p>
   <p>Alliance : chaque pays est rattaché à l'un des trois blocs, Amérique, Europe ou Asie (Russie et Chine), d'après ses traités de défense, ses organisations (OTAN, Union européenne, OTSC, OCS, BRICS) et les bases militaires qu'il accueille. L'Europe est alliée à l'Amérique, la Russie à l'Asie. Le signe ◆ marque un pays disputé entre blocs ; survolez son nom pour lire le motif. Ce classement est un choix éditorial daté du 11 décembre 2026.</p>
   <p>Religion : chaque pays est rangé sous sa religion dominante, c'est-à-dire le groupe religieux le plus nombreux ou la tradition qui a façonné le pays. Beaucoup de pays sont partagés : survolez le nom pour lire la précision. Ce classement est un choix éditorial daté du 11 décembre 2026, il ne mesure pas la pratique.</p>
@@ -161,7 +162,6 @@ function dessine() {
   const q = sansAccent(etat.q.trim());
   const lignes = D.pays.map((p, i) => i).filter(i => {
     const p = D.pays[i];
-    if (etat.pins.has(p[0])) return true;
     if (etat.region >= 0 && p[3] !== etat.region) return false;
     if (etat.alliance >= 0 && etat.alliance < 3 && p[5] !== etat.alliance) return false;
     if (etat.alliance === 3 && !p[6]) return false;
@@ -198,6 +198,8 @@ function dessine() {
   if (etat.religion >= 0) actifs.push(D.religions[etat.religion]);
   if (etat.revenu >= 0) actifs.push(D.revenus[etat.revenu]);
   $('raz').hidden = actifs.length === 0;
+  $('liberer').hidden = etat.pins.size === 0;
+  $('liberer').textContent = etat.pins.size > 1 ? 'Libérer les ' + etat.pins.size + ' pays gardés en tête' : 'Libérer le pays gardé en tête';
   $('raz').textContent = 'Effacer ' + (actifs.length > 1 ? 'les ' + actifs.length + ' filtres' : 'le filtre');
   $('recherche').classList.toggle('pris', !!q);
   ['region', 'alliance', 'religion', 'revenu'].forEach(i => $(i).classList.toggle('pris', etat[i] >= 0));
@@ -236,6 +238,7 @@ $('region').addEventListener('change', e => { etat.region = +e.target.value; des
 $('alliance').addEventListener('change', e => { etat.alliance = +e.target.value; dessine(); });
 $('religion').addEventListener('change', e => { etat.religion = +e.target.value; dessine(); });
 $('raz').addEventListener('click', () => { etat.q = ''; etat.region = etat.alliance = etat.religion = etat.revenu = -1; $('recherche').value = ''; ['region', 'alliance', 'religion', 'revenu'].forEach(i => { $(i).value = '-1'; }); dessine(); });
+$('liberer').addEventListener('click', () => { etat.pins.clear(); gardePins(); dessine(); });
 $('revenu').addEventListener('change', e => { etat.revenu = +e.target.value; dessine(); });
 window.addEventListener('hashchange', () => { const t = etat.tri; lisAdresse(); if (t !== etat.tri) { etat.desc = true; dessine(); } });
 dessine();
